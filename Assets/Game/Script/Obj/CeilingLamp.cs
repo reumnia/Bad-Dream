@@ -11,6 +11,7 @@ public class CeilingLamp : MonoBehaviour
 
     private Light _light;
     private MeshRenderer _visual;
+    private AudioSource _buzz;
     private MaterialPropertyBlock _mpb;
     private bool _lastOn;
     private bool _initialized;
@@ -24,6 +25,7 @@ public class CeilingLamp : MonoBehaviour
             GameObject v = Instantiate(_visualPrefab, transform);
             v.transform.localPosition = _offset;
             _visual = v.GetComponent<MeshRenderer>();
+            _buzz = v.GetComponent<AudioSource>();
         }
     }
 
@@ -38,6 +40,7 @@ public class CeilingLamp : MonoBehaviour
         _initialized = true;
         _lastOn = on;
         SetSprite(on ? _onSprite : _offSprite);
+        SetBuzz(on);
     }
 
     private void SetSprite(Sprite s)
@@ -48,5 +51,13 @@ public class CeilingLamp : MonoBehaviour
         _visual.GetPropertyBlock(_mpb);
         _mpb.SetTexture("_BaseMap", s.texture);
         _visual.SetPropertyBlock(_mpb);
+    }
+
+    private void SetBuzz(bool on)
+    {
+        if (_buzz == null) return;
+
+        if (on && !_buzz.isPlaying) _buzz.Play();
+        else if (!on && _buzz.isPlaying) _buzz.Stop();
     }
 }
